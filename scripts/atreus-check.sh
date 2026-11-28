@@ -3,8 +3,8 @@
 # atreus-release-local.sh runs this before building, so test builds and releases are both gated on it.
 #
 # Usage:
-#   scripts/atreus-check.sh                   # everything (privacy, tsc, vitest, go, codegen drift)
-#   scripts/atreus-check.sh --fast            # privacy, vitest, go only (~30s); skips tsc and codegen
+#   scripts/atreus-check.sh                   # everything (privacy, tsc, vitest, go.mod, go, codegen drift)
+#   scripts/atreus-check.sh --fast            # privacy, vitest, go.mod, go only (~30s); skips tsc and codegen
 #   scripts/atreus-check.sh --update-baseline # rewrite scripts/tsc-baseline.txt from the current tsc output
 #
 # tsc has pre-existing errors, so it fails only on errors that are not in scripts/tsc-baseline.txt
@@ -91,6 +91,15 @@ go_pkgs() {
     done
 }
 
+# The root module uses ./tsunami through a replace, so a version Dependabot bumps only in tsunami's go.mod
+# leaves the root's go.mod stale and every `go run` stops with "updates to go.mod needed".
+check_gomod() {
+    local dir
+    for dir in . tsunami; do
+        (cd "$dir" && go mod tidy -diff) || { echo "go.mod/go.sum in $dir are not tidy: run go mod tidy there"; return 1; }
+    done
+}
+
 check_go() {
     local pkgs
     pkgs=$(go_pkgs)
@@ -110,6 +119,7 @@ check_codegen() {
 
 run privacy check_privacy
 run vitest check_vitest
+run gomod check_gomod
 run go check_go
 if [ "$FAST" = 0 ]; then
     run tsc check_tsc
