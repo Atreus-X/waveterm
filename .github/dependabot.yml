@@ -150,19 +150,23 @@ updates:
                   - "jotai"
               update-types:
                   - "major"
+    # The root module uses ./tsunami through a replace, so a dependency both modules require (such as
+    # golang.org/x/mod) must be bumped in both go.mod files together. A group across both directories
+    # puts that in one pull request; separate entries left the root behind and broke `task generate`.
     - package-ecosystem: "gomod"
-      directory: "/"
+      directories:
+          - "/"
+          - "/tsunami"
       open-pull-requests-limit: 2
       schedule:
           interval: "weekly"
           day: "friday"
           time: "09:00"
           timezone: "America/Los_Angeles"
-    - package-ecosystem: "gomod"
-      directory: "/tsunami"
-      open-pull-requests-limit: 2
-      schedule:
-          interval: "weekly"
-          day: "friday"
-          time: "09:00"
-          timezone: "America/Los_Angeles"
+      groups:
+          go-modules:
+              patterns:
+                  - "*"
+              update-types:
+                  - "minor"
+                  - "patch"
