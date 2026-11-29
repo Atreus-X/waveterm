@@ -108,7 +108,7 @@ This fork tracks [wavetermdev/waveterm](https://github.com/wavetermdev/waveterm)
 - Upstream Discord &mdash; https://discord.gg/XfvZ334gwU
 - Support upstream's development &mdash; https://github.com/sponsors/wavetermdev
 
-GitHub Issues and Discussions are turned off on this fork.
+Found a bug, or have an idea? Open an [issue](https://github.com/Atreus-X/waveterm/issues/new/choose) using the template. Issues are public, so please remove hostnames, IP addresses, usernames and other private details first. Security problems go through [private reporting](./SECURITY.md) instead. GitHub Discussions are turned off on this fork.
 
 ## License
 
