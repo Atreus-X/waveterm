@@ -33,6 +33,9 @@ on:
             - ready_for_review
     schedule:
         - cron: "36 5 * * 5"
+    # lets a run be started by hand, for example to re-check main after a fix that changed no Go or
+    # TypeScript files (a go.mod-only change doesn't trigger the push filter above)
+    workflow_dispatch:
 
 env:
     NODE_VERSION: 22
