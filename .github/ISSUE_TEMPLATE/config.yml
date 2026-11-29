@@ -1,11 +1,8 @@
-blank_issues_enabled: true
+blank_issues_enabled: false
 contact_links:
-    - name: General Question
-      url: https://github.com/wavetermdev/waveterm/discussions
-      about: Have a question on something? Start a new discussion thread.
-    - name: Engage with us directly on Discord
-      url: https://discord.gg/XfvZ334gwU
-      about: Join our Discord server to get updates on new features, bug fixes, and more.
-    - name: Review open issues
+    - name: Report a security vulnerability
+      url: https://github.com/Atreus-X/waveterm/security/advisories/new
+      about: Report it privately here. Please do not open a public issue for a security problem.
+    - name: Problem in the original Wave Terminal
       url: https://github.com/wavetermdev/waveterm/issues
-      about: Please check if your issue isn't already there.
+      about: If it also happens in the upstream project, report it there.

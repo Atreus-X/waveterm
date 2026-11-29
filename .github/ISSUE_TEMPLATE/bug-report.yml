@@ -1,11 +1,15 @@
 name: 🐞 Bug Report
-description: Create a bug report to help us improve.
+description: Report something that doesn't work in the Atreus fork of Wave Terminal.
 title: "[Bug]: "
-labels: ["bug", "triage"]
+labels: ["bug"]
 body:
     - type: markdown
       attributes:
           value: |
+              Thanks for reporting. Issues here are **public**. Before you paste logs, screenshots, config files or terminal output, remove hostnames, IP addresses, usernames, key names, tokens and anything else you would not post publicly. Use `example.com` and `192.0.2.1` style placeholders instead.
+
+              If the problem also happens in the original Wave Terminal from [wavetermdev/waveterm](https://github.com/wavetermdev/waveterm), it is better reported there. For security problems, do **not** open an issue; use the "Report a security vulnerability" link on the issue chooser page.
+
               ## Bug description
     - type: textarea
       attributes:
@@ -25,9 +29,9 @@ body:
           description: Steps to reproduce the behavior.
           placeholder: |
               1. In this environment...
-              2. With this config...
-              3. Run '...'
-              4. See error...
+              2. With this setting...
+              3. Click or run '...'
+              4. See the problem...
       validations:
           required: true
 
@@ -36,29 +40,49 @@ body:
           value: |
               ## Environment details
 
-              We require that you provide us the version of Wave you're running so we can track issues across versions. To find the Wave version, go to the app menu (this always visible on macOS, for Windows and Linux, click the `...` button) and navigate to `Wave -> About Wave Terminal`. This will bring up the About modal. Copy the client version and paste it below.
+              To find the version, open the app menu (always visible on macOS; on Windows and Linux click the `...` button) and choose `Wave -> About Wave Terminal`. The About window shows the version and which fork you run.
     - type: input
       attributes:
           label: Wave Version
-          description: The version of Wave you are running
-          placeholder: v0.8.8
+          description: The version shown in About, for example 0.17.11. Say if it is a beta.
+          placeholder: "0.17.11"
       validations:
           required: true
+    - type: dropdown
+      attributes:
+          label: Where does it happen?
+          description: |
+              This tells us which code path is involved. A host "with wsh" has Wave's `wsh` helper installed; a plain SSH host does not need it.
+          options:
+              - In a local terminal or block (no remote connection)
+              - On a remote host connected over plain SSH (wsh not installed)
+              - On a remote host that has wsh installed
+              - Not sure
+              - Not related to a connection (for example Settings or layout)
+      validations:
+          required: true
+    - type: input
+      attributes:
+          label: Remote host operating system
+          description: If a remote host is involved, its OS and version. Please leave out the host's name and address.
+          placeholder: Ubuntu 24.04, or Windows Server 2022
+      validations:
+          required: false
     - type: dropdown
       attributes:
           label: Platform
           description: The OS platform of the computer where you are running Wave
           options:
-              - macOS
-              - Linux
               - Windows
+              - Linux
+              - macOS
       validations:
           required: true
     - type: input
       attributes:
           label: OS Version/Distribution
           description: The version of the operating system of the computer where you are running Wave
-          placeholder: Ubuntu 24.04
+          placeholder: Windows 11 24H2
       validations:
           required: false
     - type: dropdown
@@ -66,10 +90,20 @@ body:
           label: Architecture
           description: The architecture of the computer where you are running Wave
           options:
-              - arm64
               - x64
+              - arm64
       validations:
           required: true
+    - type: dropdown
+      attributes:
+          label: Does it also happen in the original Wave Terminal?
+          description: Optional, and only if you have it installed.
+          options:
+              - Haven't tried
+              - Yes, it happens there too
+              - No, only in this fork
+      validations:
+          required: false
 
     - type: markdown
       attributes:
@@ -79,8 +113,14 @@ body:
       attributes:
           label: Anything else?
           description: |
-              Links? References? Anything that will give us more context about the issue you are encountering!
+              Links? References? Anything that gives more context about the problem.
 
-              Tip: You can attach images or log files by clicking this area to highlight it and then dragging files in.
+              Tip: You can attach images or log files by clicking this area to highlight it and then dragging files in. Remove private details from them first.
       validations:
           required: false
+    - type: checkboxes
+      attributes:
+          label: Privacy check
+          options:
+              - label: I removed hostnames, IP addresses, usernames, key names, tokens and other private details from everything I pasted or attached.
+                required: true
