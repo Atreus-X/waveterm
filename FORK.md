@@ -69,7 +69,7 @@ All of it read-only and agentless: one script over the connection's own SSH clie
 
 ## Privacy, identity and updates
 
-- **Telemetry off by default** _(v0.15)_ - `telemetry:enabled` defaults to false; the daily ping to Wave's servers is skipped, and Wave's hosted cloud AI modes are hidden (`waveai:showcloudmodes`). Changing the setting no longer reports to Wave's servers, and links carry no `?ref=` tags _(v0.15.3)_
+- **Telemetry off by default** _(v0.15)_ - `telemetry:enabled` defaults to false; and the daily ping to Wave's servers is skipped. Changing the setting no longer reports to Wave's servers, and links carry no `?ref=` tags _(v0.15.3)_
 - **Turn off Wave AI** _(v0.15.3)_ - `waveai:disabled` hides the AI panel and makes the backend refuse chat requests
 - **Own identity** _(v0.15)_ - app ID `com.atreusproject.waveterm`, upstream's `LICENSE` and `NOTICE` shipped, and About says this is an unofficial build
 - **Update source** _(v0.15, v0.15.3)_ - `autoupdate:source` picks this fork's builds (`atreus`, the default) or upstream's (`official`); About shows which fork you run and switches the feed live

@@ -514,12 +514,6 @@ func GetWaveAIModeConfigCommand(w *wshutil.WshRpc, opts *wshrpc.RpcOpts) (wconfi
 	return resp, err
 }
 
-// command "getwaveairatelimit", wshserver.GetWaveAIRateLimitCommand
-func GetWaveAIRateLimitCommand(w *wshutil.WshRpc, opts *wshrpc.RpcOpts) (*uctypes.RateLimitInfo, error) {
-	resp, err := sendRpcRequestCallHelper[*uctypes.RateLimitInfo](w, "getwaveairatelimit", nil, opts)
-	return resp, err
-}
-
 // command "hostaction", wshserver.HostActionCommand
 func HostActionCommand(w *wshutil.WshRpc, data wshrpc.CommandHostActionData, opts *wshrpc.RpcOpts) (*wshrpc.HostActionRtnData, error) {
 	resp, err := sendRpcRequestCallHelper[*wshrpc.HostActionRtnData](w, "hostaction", data, opts)
@@ -1063,12 +1057,6 @@ func WaitForRouteCommand(w *wshutil.WshRpc, data wshrpc.CommandWaitForRouteData,
 // command "waveaiaddcontext", wshserver.WaveAIAddContextCommand
 func WaveAIAddContextCommand(w *wshutil.WshRpc, data wshrpc.CommandWaveAIAddContextData, opts *wshrpc.RpcOpts) error {
 	_, err := sendRpcRequestCallHelper[any](w, "waveaiaddcontext", data, opts)
-	return err
-}
-
-// command "waveaienabletelemetry", wshserver.WaveAIEnableTelemetryCommand
-func WaveAIEnableTelemetryCommand(w *wshutil.WshRpc, opts *wshrpc.RpcOpts) error {
-	_, err := sendRpcRequestCallHelper[any](w, "waveaienabletelemetry", nil, opts)
 	return err
 }
 
