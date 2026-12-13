@@ -5,6 +5,7 @@ import { Markdown } from "@/app/element/markdown";
 import { LibraryModel } from "@/app/store/library-model";
 import { cn } from "@/util/util";
 import React, { memo, useCallback, useEffect, useRef, useState } from "react";
+import { noteSendResult } from "./library-util";
 import {
     continueListOnEnter,
     normalizeChecklistPaste,
@@ -15,6 +16,7 @@ import {
 } from "./note-format";
 
 const AutosaveMs = 800;
+const SendNoticeMs = 6000;
 
 type SaveState = "idle" | "saving" | "saved" | "conflict" | "error";
 
@@ -107,6 +109,8 @@ export const NoteEditor = memo(({ noteRef, placeholder, compact }: NoteEditorPro
     const [mode, setMode] = useState<"edit" | "preview">("edit");
     const [state, setState] = useState<SaveState>("idle");
     const [error, setError] = useState<string>(null);
+    const [notice, setNotice] = useState<{ text: string; warn: boolean }>(null);
+    const noticeTimer = useRef<ReturnType<typeof setTimeout>>(null);
     // latest values for the debounced save and the unmount flush
     const cur = useRef({ content: "", baseModTs: 0, exists: false, dirty: false, key: "" });
     const timer = useRef<ReturnType<typeof setTimeout>>(null);
@@ -239,6 +243,19 @@ export const NoteEditor = memo(({ noteRef, placeholder, compact }: NoteEditorPro
         if (next !== cur.current.content) onChange(next);
     };
 
+    // inserts without pressing Enter, so the command can be checked first
+    const sendToTerminal = (cmd: string) => {
+        const target = lib.targetTerminal();
+        const sent = lib.insert(cmd, false, target);
+        setNotice(
+            sent
+                ? noteSendResult(noteRef.host, lib.terminalConnection(target))
+                : { text: "Click into a terminal first, then send it again.", warn: true }
+        );
+        if (noticeTimer.current != null) clearTimeout(noticeTimer.current);
+        noticeTimer.current = setTimeout(() => setNotice(null), SendNoticeMs);
+    };
+
     const status =
         state === "saving"
             ? "Saving…"
@@ -282,6 +299,11 @@ export const NoteEditor = memo(({ noteRef, placeholder, compact }: NoteEditorPro
                 </div>
             )}
             {state === "error" && error && <div className="text-xs text-error">{error}</div>}
+            {notice && (
+                <div role="status" className={cn("text-xs", notice.warn ? "text-warning" : "text-muted")}>
+                    {notice.text}
+                </div>
+            )}
             {!loaded ? (
                 <div className="py-4 text-center text-xs text-muted">Loading…</div>
             ) : mode === "edit" ? (
@@ -327,7 +349,12 @@ export const NoteEditor = memo(({ noteRef, placeholder, compact }: NoteEditorPro
                     )}
                 >
                     {content.trim() ? (
-                        <Markdown text={content} className="text-sm" onTaskToggle={onTaskToggle} />
+                        <Markdown
+                            text={content}
+                            className="text-sm"
+                            onTaskToggle={onTaskToggle}
+                            onClickExecute={sendToTerminal}
+                        />
                     ) : (
                         <div className="text-xs text-muted">Nothing here yet.</div>
                     )}

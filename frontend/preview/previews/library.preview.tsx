@@ -71,6 +71,10 @@ function seed() {
     lib.isTerminal = () => true;
     lib.terminalConnection = () => "admin@db1.example.com";
     globalStore.set(lib.lastTermBlockIdAtom, "preview-term");
+    lib.insert = (text, run) => {
+        console.log("insert", JSON.stringify(text), run);
+        return true;
+    };
 }
 
 export function LibraryPreview() {
