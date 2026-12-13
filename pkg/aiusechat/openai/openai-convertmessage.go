@@ -188,21 +188,21 @@ func debugPrintReq(req *OpenAIRequest, endpoint string) {
 
 // buildOpenAIHTTPRequest creates a complete HTTP request for the OpenAI API.
 // Also returns the reasoning summary key when a reasoning summary was requested ("" otherwise).
-func buildOpenAIHTTPRequest(ctx context.Context, inputs []any, chatOpts uctypes.WaveChatOpts, cont *uctypes.WaveContinueResponse) (*http.Request, string, error) {
+func buildOpenAIHTTPRequest(ctx context.Context, inputs []any, chatOpts uctypes.WaveChatOpts, cont *uctypes.WaveContinueResponse) (*http.Request, reasoningSummaryId, error) {
 	opts := chatOpts.Config
-	var summaryKey string
+	var summaryKey reasoningSummaryId
 
 	if opts.Model == "" {
-		return nil, "", errors.New("ai:model is required")
+		return nil, reasoningSummaryId{}, errors.New("ai:model is required")
 	}
 	if chatOpts.ClientId == "" {
-		return nil, "", errors.New("chatOpts.ClientId is required")
+		return nil, reasoningSummaryId{}, errors.New("chatOpts.ClientId is required")
 	}
 
 	// Set defaults
 	endpoint := opts.Endpoint
 	if endpoint == "" {
-		return nil, "", errors.New("ai:endpoint is required")
+		return nil, reasoningSummaryId{}, errors.New("ai:endpoint is required")
 	}
 
 	maxTokens := opts.MaxTokens
@@ -281,12 +281,12 @@ func buildOpenAIHTTPRequest(ctx context.Context, inputs []any, chatOpts uctypes.
 	// Encode request body
 	buf, err := aiutil.JsonEncodeRequestBody(reqBody)
 	if err != nil {
-		return nil, "", err
+		return nil, reasoningSummaryId{}, err
 	}
 	// Create HTTP request
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, &buf)
 	if err != nil {
-		return nil, "", err
+		return nil, reasoningSummaryId{}, err
 	}
 	// Set headers
 	req.Header.Set("Content-Type", "application/json")

@@ -6,8 +6,6 @@ package openai
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -126,9 +124,15 @@ type openAIErrorType struct {
 // endpoint/model/api-token combinations where OpenAI rejected reasoning summaries (e.g. unverified organization)
 var reasoningSummaryDisabled sync.Map
 
-func reasoningSummaryKey(endpoint string, model string, apiToken string) string {
-	tokenHash := sha256.Sum256([]byte(apiToken))
-	return endpoint + "|" + model + "|" + hex.EncodeToString(tokenHash[:8])
+// in memory only, so the token is compared as it is rather than hashed
+type reasoningSummaryId struct {
+	endpoint string
+	model    string
+	apiToken string
+}
+
+func reasoningSummaryKey(endpoint string, model string, apiToken string) reasoningSummaryId {
+	return reasoningSummaryId{endpoint: endpoint, model: model, apiToken: apiToken}
 }
 
 func isReasoningSummaryDisabled(endpoint string, model string, apiToken string) bool {
@@ -574,7 +578,7 @@ func sendOpenAIRequest(ctx context.Context, httpClient *http.Client, inputs []an
 	if err != nil {
 		return nil, err
 	}
-	if summaryKey == "" || resp.StatusCode != http.StatusBadRequest {
+	if summaryKey == (reasoningSummaryId{}) || resp.StatusCode != http.StatusBadRequest {
 		return resp, nil
 	}
 	body, readErr := io.ReadAll(resp.Body)
