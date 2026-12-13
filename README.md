@@ -61,7 +61,6 @@ Wave AI is a context-aware terminal assistant with access to your workspace:
 - **CLI Integration**: Use `wsh ai` to pipe output or attach files directly from the command line
 - **BYOK Support**: Bring your own API keys for OpenAI, Claude, Gemini, Azure, and other providers
 - **Local Models**: Run local models with Ollama, LM Studio, and other OpenAI-compatible providers
-- **Hosted AI is hidden**: this fork hides Wave's own cloud AI modes by default (they need telemetry, which is off), so there are no included credits; you use your own keys
 - **Optional**: set `waveai:disabled` (or use the switch in Settings) to turn Wave AI off entirely
 
 Learn more in upstream's [Wave AI documentation](https://docs.waveterm.dev/waveai) and [Wave AI Modes documentation](https://docs.waveterm.dev/waveai-modes).
@@ -93,7 +92,6 @@ The `wsh` helper, which is optional on remote hosts, runs on:
 - [FORK.md](./FORK.md) - what this fork changes compared with upstream, kept current with every release
 - [Release notes](./docs/docs/releasenotes.mdx) - the full per-release changelog, upstream's and this fork's
 - [Upstream documentation](https://docs.waveterm.dev) - covers the features both share; settings the fork adds are in FORK.md and in [config.mdx](./docs/docs/config.mdx)
-- [ROADMAP.md](./ROADMAP.md) is upstream's roadmap and is not maintained by this fork
 
 ## Building from Source
 

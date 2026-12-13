@@ -47,17 +47,6 @@ wsh editconfig
 | app:focusfollowscursor <VersionBadge version="v0.14" />              | string   | Controls whether block focus follows cursor movement: `"off"` (default), `"on"` (all blocks), or `"term"` (terminal blocks only)                                                                                                                             |
 | app:scrollbarsize <VersionBadge version="v0.15.5" />                 | int      | Thickness in pixels of scrollbars (width of vertical, height of horizontal), including terminal scrollbars. Range 2-24 (defaults to 4, terminals 6)                                                                                                            |
 | app:tabbar <VersionBadge version="v0.14.4" />                        | string   | Controls the position of the tab bar: `"top"` (default) for a horizontal tab bar at the top of the window, or `"left"` for a vertical tab bar on the left side of the window                                                                                |
-| ai:preset                            | string   | the default AI preset to use                                                                                                                                                                                                                                  |
-| ai:baseurl                           | string   | Set the AI Base Url (must be OpenAI compatible)                                                                                                                                                                                                               |
-| ai:apitoken                          | string   | your AI api token                                                                                                                                                                                                                                             |
-| ai:apitype                           | string   | defaults to "open_ai", but can also set to "azure" (forspecial Azure AI handling), "anthropic", or "perplexity"                                                                                                                                               |
-| ai:name                              | string   | string to display in the Wave AI block header                                                                                                                                                                                                                 |
-| ai:model                             | string   | model name to pass to API                                                                                                                                                                                                                                     |
-| ai:apiversion                        | string   | for Azure AI only (when apitype is "azure", this will default to "2023-05-15")                                                                                                                                                                                |
-| ai:orgid                             | string   |                                                                                                                                                                                                                                                               |
-| ai:maxtokens                         | int      | max tokens to pass to API                                                                                                                                                     |
-| ai:timeoutms                         | int      | timeout (in milliseconds) for AI calls                                                                                                                                        |
-| ai:proxyurl                          | string   | HTTP proxy URL for AI API requests (does not apply to Wave Cloud AI)                                                                                                          |
 | conn:wshenabled                      | bool     | set to false to not use wsh on any host and work over plain SSH (SFTP, tmux, exec); defaults to true. A host's own `conn:wshenabled` in `connections.json` overrides it |
 | conn:askbeforewshinstall             | bool     | set to false to disable popup asking if you want to install wsh extensions on new machines                                                                                                                                                                    |
 | conn:autoconnect                     | bool     | when true (default), at startup Wave connects every SSH host used by a terminal in an open window (not just the visible tab) and starts those shells in the background, retrying network failures with backoff for up to 30 minutes. Can be set per connection |
@@ -148,10 +137,6 @@ For reference, this is the current default configuration (v0.14.0):
 
 ```json
 {
-    "ai:preset": "ai@global",
-    "ai:model": "gpt-5-mini",
-    "ai:maxtokens": 4000,
-    "ai:timeoutms": 60000,
     "app:defaultnewblock": "term",
     "app:confirmquit": true,
     "app:hideaibutton": false,
@@ -184,8 +169,6 @@ For reference, this is the current default configuration (v0.14.0):
     "term:cursorblink": false,
     "term:copyonselect": true,
     "term:durable": false,
-    "waveai:showcloudmodes": true,
-    "waveai:defaultmode": "waveai@balanced",
     "preview:defaultsort": "name"
 }
 ```
@@ -200,12 +183,11 @@ files as well: `termthemes.json`, `presets.json`, and `widgets.json`.
 
 ## Environment Variable Resolution
 
-To avoid putting secrets directly in config files, Wave supports environment variable resolution using `$ENV:VARIABLE_NAME` or `$ENV:VARIABLE_NAME:fallback` syntax.  This works for any string value in any config file (settings.json, presets.json, ai.json, etc.).
+To avoid putting secrets directly in config files, Wave supports environment variable resolution using `$ENV:VARIABLE_NAME` or `$ENV:VARIABLE_NAME:fallback` syntax.  This works for any string value in any config file (settings.json, widgets.json, etc.).
 
 ```json
 {
-  "ai:apitoken": "$ENV:OPENAI_APIKEY",
-  "ai:baseurl": "$ENV:AI_BASEURL:https://api.openai.com/v1"
+  "web:defaulturl": "$ENV:WAVE_DEFAULT_URL:https://github.com/wavetermdev/waveterm"
 }
 ```
 

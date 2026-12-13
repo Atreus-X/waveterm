@@ -33,7 +33,6 @@
         "tab:preset",
         "term:localshellopts",
         "waveai:defaultmode",
-        "waveai:showcloudmodes",
         "widget:showhelp",
         "window:zoom"
     ]
