@@ -159,6 +159,7 @@ type MetaTSType struct {
 
 	OnboardingGithubStar  bool   `json:"onboarding:githubstar,omitempty"`  // for client
 	OnboardingLastVersion string `json:"onboarding:lastversion,omitempty"` // for client (tracks semver of last 'onboarding' shown)
+	OnboardingForkVersion string `json:"onboarding:forkversion,omitempty"` // for client (fork version whose what's new was last handled)
 
 	Count int `json:"count,omitempty"` // temp for cpu plot. will remove later
 }

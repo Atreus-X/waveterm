@@ -318,7 +318,7 @@ const SettingsFloatingWindow = memo(
                 icon: "book-open",
                 label: "Release Notes",
                 onClick: () => {
-                    modalsModel.pushModal("UpgradeOnboardingPatch", { isReleaseNotes: true });
+                    modalsModel.pushModal("ForkWhatsNewModal");
                     onClose();
                 },
             },

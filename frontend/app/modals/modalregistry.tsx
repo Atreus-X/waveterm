@@ -10,6 +10,7 @@ import { SetSecretDialog } from "@/builder/tabs/builder-secrettab";
 import { AboutModal } from "./about";
 import { SnippetPickerModal } from "./snippetpicker";
 import { UserInputModal } from "./userinputmodal";
+import { ForkWhatsNewModal } from "./whatsnew";
 
 const modalRegistry: { [key: string]: React.ComponentType<any> } = {
     [NewInstallOnboardingModal.displayName || "NewInstallOnboardingModal"]: NewInstallOnboardingModal,
@@ -22,6 +23,7 @@ const modalRegistry: { [key: string]: React.ComponentType<any> } = {
     [RenameFileModal.displayName || "RenameFileModal"]: RenameFileModal,
     [DeleteFileModal.displayName || "DeleteFileModal"]: DeleteFileModal,
     [SetSecretDialog.displayName || "SetSecretDialog"]: SetSecretDialog,
+    [ForkWhatsNewModal.displayName || "ForkWhatsNewModal"]: ForkWhatsNewModal,
     [SnippetPickerModal.displayName || "SnippetPickerModal"]: SnippetPickerModal,
 };
 

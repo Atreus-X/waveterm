@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Logo from "@/app/asset/logo.svg";
+import { ForkReleases, WhatsNewContent } from "@/app/modals/whatsnew";
 import { InitPage } from "@/app/onboarding/onboarding";
 import { OnboardingGradientBg } from "@/app/onboarding/onboarding-common";
 import { DurableSessionPage } from "@/app/onboarding/onboarding-durable";
@@ -97,6 +98,10 @@ function StarAskV() {
 export function OnboardingPreview() {
     return (
         <div className="w-full max-w-[1300px] py-10 px-4 flex flex-col gap-8">
+            <div className="text-sm font-mono text-muted">Fork what's new</div>
+            <OnboardingModalWrapper width="w-[650px]">
+                <WhatsNewContent releases={ForkReleases.slice(0, 2)} onClose={() => {}} />
+            </OnboardingModalWrapper>
             <div className="text-sm font-mono text-muted">Onboarding features</div>
             <OnboardingFeaturesV />
             <div className="text-sm font-mono text-muted mt-6">Onboarding minor upgrade</div>
