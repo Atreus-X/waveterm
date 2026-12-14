@@ -232,3 +232,17 @@
         }
     }
 }
+
+// code block buttons on their own line under the block, at the left. The space is always reserved so they
+// cover no text, and they touch the block so the pointer can reach them without losing the hover.
+.markdown.actions-below pre.codeblock {
+    margin-bottom: 2.2em !important; // beats the last-child reset, so a closing block keeps its room
+
+    .codeblock-actions {
+        top: 100%;
+        right: auto;
+        left: 0;
+        justify-content: flex-start;
+        margin: 0;
+    }
+}

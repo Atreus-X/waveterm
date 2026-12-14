@@ -351,7 +351,7 @@ export const NoteEditor = memo(({ noteRef, placeholder, compact }: NoteEditorPro
                     {content.trim() ? (
                         <Markdown
                             text={content}
-                            className="text-sm"
+                            className="text-sm actions-below"
                             onTaskToggle={onTaskToggle}
                             onClickExecute={sendToTerminal}
                         />
