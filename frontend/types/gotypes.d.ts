@@ -1507,6 +1507,7 @@ declare global {
         "vdom:persist"?: boolean;
         "onboarding:githubstar"?: boolean;
         "onboarding:lastversion"?: string;
+        "onboarding:forkversion"?: string;
         count?: number;
     };
 

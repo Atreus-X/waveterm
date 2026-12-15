@@ -155,6 +155,7 @@ const (
 
 	MetaKey_OnboardingGithubStar             = "onboarding:githubstar"
 	MetaKey_OnboardingLastVersion            = "onboarding:lastversion"
+	MetaKey_OnboardingForkVersion            = "onboarding:forkversion"
 
 	MetaKey_Count                            = "count"
 )
