@@ -289,6 +289,10 @@ func createPublicKeyCallback(connCtx context.Context, sshKeywords *wconfig.ConnK
 			// skip this key and try with the next
 			continue
 		}
+		if msg := SecurityKeyFileMessage(identityFile, privateKey, authSockSignersExt); msg != "" {
+			blocklogger.Infof(connCtx, "[conndebug] %s\n", msg)
+			continue
+		}
 		existingKeys[identityFile] = privateKey
 		identityFiles = append(identityFiles, identityFile)
 	}
@@ -776,6 +780,7 @@ func createClientConfig(connCtx context.Context, sshKeywords *wconfig.ConnKeywor
 		} else {
 			agentClient = agent.NewClient(conn)
 			authSockSigners, _ = agentClient.Signers()
+			authSockSigners = WrapAgentSigners(connCtx, authSockSigners)
 		}
 	}
 

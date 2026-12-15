@@ -175,6 +175,18 @@ Wave resolves the identity agent path in this order:
 - If not set on Windows, Wave falls back to the built-in OpenSSH agent pipe `\\.\pipe\openssh-ssh-agent`. Ensure the **OpenSSH Authentication Agent** service is running.
 - If not set on macOS/Linux, Wave queries your shell environment for `SSH_AUTH_SOCK` to detect the agent path automatically.
 
+### Fingerprint Readers and Security Keys
+
+Wave signs in with the keys your ssh agent holds (see [SSH Agent Detection](#ssh-agent-detection)), so the agent decides how a key is unlocked. Wave never reads a fingerprint or talks to a USB key itself. This works the same for plain SSH hosts and `wsh` hosts.
+
+- **Windows Hello fingerprint, PIN or face:** create a key that Windows protects with `ssh-keygen -t ed25519-sk` (or `ecdsa-sk`) in PowerShell, then load it into the OpenSSH agent with `ssh-add`. Windows asks for your fingerprint or PIN each time the key signs.
+- **YubiKey or another FIDO2 key:** the same `ssh-keygen -t ed25519-sk` and `ssh-add` steps; you touch the key (and enter its PIN, if you set one) when signing.
+- **Password-manager agents and Touch ID agents** (1Password, Secretive, KeePassXC) ask for their own approval; point `IdentityAgent` at their socket or pipe.
+
+While the agent waits for you, the connection log says so ("waiting for you to confirm on your security key or with your fingerprint or PIN"), so the block doesn't look stuck. If an `IdentityFile` is a security key file (a name like `id_ed25519_sk`), Wave can't use the file itself; it says so in the log and uses the key only if the agent holds it. Add it with `ssh-add <file>`.
+
+The remote host's sshd must be OpenSSH 8.2 or newer to accept `sk-` key types. Smartcards that use PKCS#11 (`PKCS11Provider`) are not supported.
+
 ### Agent Forwarding
 
 With `ForwardAgent yes` (or `ssh:forwardagent`), Wave asks the host to forward your local ssh agent into each terminal you open on it. Every request from the host is answered by a new connection to the same agent Wave uses for authentication (see [SSH Agent Detection](#ssh-agent-detection)), so the agent's own rules apply, including any confirmation prompt it is set up to show. Your private keys are never copied to the host.
