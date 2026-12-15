@@ -6,6 +6,7 @@ import {
     connHostPart,
     fillPlaceholders,
     hostMatches,
+    noteSendResult,
     parsePlaceholders,
     parseTabOrder,
     rankSnippets,
@@ -65,4 +66,18 @@ test("parseTabOrder / swapTabOrder", () => {
     expect(parseTabOrder("notes,notes")).toEqual(["snippets", "notes"]);
     expect(swapTabOrder(["snippets", "notes"])).toBe("notes,snippets");
     expect(swapTabOrder(["notes", "snippets"])).toBe("snippets,notes");
+});
+
+test("noteSendResult says where the command went and warns only for a different host", () => {
+    expect(noteSendResult(undefined, "admin@db1")).toEqual({
+        text: "Inserted into the admin@db1 terminal; press Enter there to run it.",
+        warn: false,
+    });
+    expect(noteSendResult(undefined, "").text).toContain("the local terminal");
+    expect(noteSendResult("admin@db1:22", "root@db1").warn).toBe(false);
+    const other = noteSendResult("admin@db1", "admin@web1");
+    expect(other.warn).toBe(true);
+    expect(other.text).toContain("This note is for admin@db1.");
+    expect(noteSendResult("admin@db1", "local").warn).toBe(true);
+    expect(noteSendResult("admin@db1", undefined).warn).toBe(true);
 });

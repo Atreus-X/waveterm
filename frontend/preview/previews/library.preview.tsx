@@ -56,6 +56,8 @@ const NoteText = `# Primary database
 \`\`\`
 sudo -u postgres psql -c "SELECT now() - pg_last_xact_replay_timestamp();"
 \`\`\`
+
+Replication lag should stay under a few seconds.
 `;
 
 function seed() {
@@ -71,6 +73,10 @@ function seed() {
     lib.isTerminal = () => true;
     lib.terminalConnection = () => "admin@db1.example.com";
     globalStore.set(lib.lastTermBlockIdAtom, "preview-term");
+    lib.insert = (text, run) => {
+        console.log("insert", JSON.stringify(text), run);
+        return true;
+    };
 }
 
 export function LibraryPreview() {

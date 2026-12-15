@@ -173,6 +173,7 @@ const CodeBlock = ({ children, onClickExecute }: CodeBlockProps) => {
                         decl={{
                             elemtype: "iconbutton",
                             icon: "regular@square-terminal",
+                            title: "Send to terminal",
                             click: handleExecute,
                         }}
                     />

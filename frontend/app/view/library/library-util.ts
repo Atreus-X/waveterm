@@ -56,6 +56,18 @@ export function hostMatches(patterns: string[], conn: string): boolean {
     });
 }
 
+// what to tell the user after a note's command was sent to a terminal; a host's note warns when the
+// terminal is on another host, since the command was probably written for that one
+export function noteSendResult(noteHost: string, targetConn: string): { text: string; warn: boolean } {
+    const isLocal = !targetConn || targetConn === "local";
+    const where = isLocal ? "the local terminal" : `the ${targetConn} terminal`;
+    const text = `Inserted into ${where}; press Enter there to run it.`;
+    if (!noteHost || connHostPart(noteHost) === connHostPart(isLocal ? "local" : targetConn)) {
+        return { text, warn: false };
+    }
+    return { text: `${text} This note is for ${noteHost}.`, warn: true };
+}
+
 // every whitespace-separated word must appear in the title, body, description or tags; snippets for
 // the current host come first, then title matches before body-only matches
 export function rankSnippets(snippets: LibrarySnippet[], query: string, conn: string): LibrarySnippet[] {
