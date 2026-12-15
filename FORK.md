@@ -2,9 +2,9 @@
 
 This is [Atreus-X/waveterm](https://github.com/Atreus-X/waveterm), an unofficial fork of [Wave Terminal](https://github.com/wavetermdev/waveterm). It is not endorsed by Command Line Inc. This page lists what the fork changes, fixes or adds compared with upstream. For the full per-release history see the [release notes](./docs/docs/releasenotes.mdx).
 
-Current as of v0.17.11 (2026-11-24).
+Current as of v0.17.12 (2026-12-15).
 
-**Base:** upstream v0.14.5 plus later upstream fixes. The fork is caught up with upstream `main` (`9f1c9670`) as of v0.17.11; upstream has not tagged a release since v0.14.5. Fork releases are tagged `atreus-vX.Y.Z`.
+**Base:** upstream v0.14.5 plus later upstream fixes, up to v0.14.6-beta.5. The fork is caught up with upstream `main` (`2c128dd4`) as of v0.17.12; upstream is in maintenance mode and has not tagged a release since v0.14.5. Fork releases are tagged `atreus-vX.Y.Z`.
 
 **Direction:** use the SSH hosts in `~/.ssh/config` **without installing `wsh`** on them. Every remote-host feature works over plain SSH (SFTP, tmux, exec) and, where a host has it, over `wsh`. A host without `wsh` keeps working.
 
@@ -20,6 +20,7 @@ Each entry is tagged with the release it first appeared in, as _(vX.Y)_.
 - **`cmd` blocks and the agent usage meter** work on hosts without `wsh` _(v0.17)_
 - **Paste images and drop files into SSH terminals** _(v0.17.10)_ - pasting an image, or dropping files or folders, uploads them to `/tmp` on the host and types the host path, so Claude Code there can read them. Over SFTP, or `wsh` where the host has it
 - **SSH agent forwarding** _(v0.17.11)_ - `ForwardAgent yes` in `~/.ssh/config` (or `ssh:forwardagent` in `connections.json`) forwards your local ssh agent into terminals on that host, so `git`, `sudo` with an agent and hops to other hosts can use your keys. Keys are never copied to the host, and the agent's own prompts still apply. Works on plain SSH and `wsh` hosts; durable shells can't hold a forwarded agent
+- **Fingerprint and security key sign-in** _(v0.17.12)_ - keys that need a fingerprint, PIN or touch (Windows Hello with `ecdsa-sk`, YubiKey and other FIDO keys) work when your ssh agent holds them. The block's connection log (Debug Connection, Info) says when the agent is waiting, and when an `IdentityFile` is a security key file it says to `ssh-add` it. Works on plain SSH and `wsh` hosts; steps are in the connections docs
 - **Fixes** _(v0.15.1)_ - connections without `wsh` no longer stick on "Connection Degraded", no longer start durable sessions that could never start, and now appear in the file browser's connection picker
 
 ## Host Inspector, Fleet and monitoring
@@ -37,6 +38,7 @@ All of it read-only and agentless: one script over the connection's own SSH clie
 
 - **Snippets** _(v0.15.5)_ - terminal snippets with `{{name=default}}` fill-in fields, limited to matching hosts, inserted with Cmd/Alt+Shift+L or the terminal menu
 - **Notes** _(v0.15.5)_ - Markdown notes, general and per host, stored as plain files in the config folder; a host's note shows in its Host Inspector and as an icon on its connection chip
+- **Send commands from notes** _(v0.17.12)_ - code blocks in a note's preview have a button that types the command into the terminal you used last, without pressing Enter; a host's note warns when that terminal is on another host
 - Swappable tabs, resizable dividers, checkboxes and a formatting toolbar _(v0.16)_; rename titles and descriptions, list fixes _(v0.17)_; hide the list pane _(v0.17.3)_
 
 ## File browser and previews
@@ -71,6 +73,8 @@ All of it read-only and agentless: one script over the connection's own SSH clie
 
 - **Telemetry off by default** _(v0.15)_ - `telemetry:enabled` defaults to false; and the daily ping to Wave's servers is skipped. Changing the setting no longer reports to Wave's servers, and links carry no `?ref=` tags _(v0.15.3)_
 - **Turn off Wave AI** _(v0.15.3)_ - `waveai:disabled` hides the AI panel and makes the backend refuse chat requests
+- **No star requests, own What's new popup** _(v0.17.12)_ - upstream's update popup and its GitHub star requests (also on the first-run screen) never appear; after an update a popup shows the fork's own release notes for the versions you haven't seen, and Release Notes in the menu opens it
+- **Wave AI uses your own keys** _(v0.17.12)_ - upstream removed its hosted provider; the fork follows it
 - **Own identity** _(v0.15)_ - app ID `com.atreusproject.waveterm`, upstream's `LICENSE` and `NOTICE` shipped, and About says this is an unofficial build
 - **Update source** _(v0.15, v0.15.3)_ - `autoupdate:source` picks this fork's builds (`atreus`, the default) or upstream's (`official`); About shows which fork you run and switches the feed live
 - **Release binaries** carry no builder paths: Go paths are trimmed _(v0.17.1)_, and the Linux server binary's C debug information is gone _(v0.17.7)_. The release script fails the build if any shipped file still has them. Installers from earlier versions that did were withdrawn

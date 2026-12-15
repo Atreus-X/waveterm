@@ -177,15 +177,52 @@ Wave resolves the identity agent path in this order:
 
 ### Fingerprint Readers and Security Keys
 
-Wave signs in with the keys your ssh agent holds (see [SSH Agent Detection](#ssh-agent-detection)), so the agent decides how a key is unlocked. Wave never reads a fingerprint or talks to a USB key itself. This works the same for plain SSH hosts and `wsh` hosts.
+Wave signs in with the keys your ssh agent holds (see [SSH Agent Detection](#ssh-agent-detection)), so the agent decides how a key is unlocked. Wave never reads a fingerprint or talks to a USB key itself. This works the same for plain SSH hosts and `wsh` hosts. The remote host's sshd must be OpenSSH 8.2 or newer to accept `sk-` key types.
 
-- **Windows Hello fingerprint, PIN or face:** create a key that Windows protects with `ssh-keygen -t ed25519-sk` (or `ecdsa-sk`) in PowerShell, then load it into the OpenSSH agent with `ssh-add`. Windows asks for your fingerprint or PIN each time the key signs.
-- **YubiKey or another FIDO2 key:** the same `ssh-keygen -t ed25519-sk` and `ssh-add` steps; you touch the key (and enter its PIN, if you set one) when signing.
-- **Password-manager agents and Touch ID agents** (1Password, Secretive, KeePassXC) ask for their own approval; point `IdentityAgent` at their socket or pipe.
+**Windows Hello (fingerprint, face or PIN)**
 
-While the agent waits for you, the connection log says so ("waiting for you to confirm on your security key or with your fingerprint or PIN"), so the block doesn't look stuck. If an `IdentityFile` is a security key file (a name like `id_ed25519_sk`), Wave can't use the file itself; it says so in the log and uses the key only if the agent holds it. Add it with `ssh-add <file>`.
+1. In PowerShell, create the key. In the Windows Security box choose this device, use your fingerprint, and press Enter at both passphrase questions (the key file holds only a reference to the key kept in Windows):
 
-The remote host's sshd must be OpenSSH 8.2 or newer to accept `sk-` key types. Smartcards that use PKCS#11 (`PKCS11Provider`) are not supported.
+   ```
+   ssh-keygen -t ecdsa-sk -f $env:USERPROFILE\.ssh\id_ecdsa_sk
+   ```
+
+   Use `ecdsa-sk`: Windows Hello has no reports of working with `ed25519-sk`.
+
+2. Add the public key to the host. Replace `admin@myserver` with your own login:
+
+   ```
+   type $env:USERPROFILE\.ssh\id_ecdsa_sk.pub | ssh admin@myserver "mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys"
+   ```
+
+3. Test it outside Wave first. It should ask for your fingerprint and give you a shell:
+
+   ```
+   ssh -i $env:USERPROFILE\.ssh\id_ecdsa_sk -o IdentitiesOnly=yes admin@myserver
+   ```
+
+4. Start the Windows agent and load the key. The first two commands need PowerShell run as Administrator:
+
+   ```
+   Get-Service ssh-agent | Set-Service -StartupType Manual
+   Start-Service ssh-agent
+   ssh-add $env:USERPROFILE\.ssh\id_ecdsa_sk
+   ssh-add -L
+   ```
+
+   `ssh-add -L` should list a line starting `sk-ecdsa-sha2-nistp256`.
+
+5. Connect to the host from Wave. Your fingerprint is asked for when Wave signs in. If another key in the agent is accepted first, no prompt appears; use an account where this key is the only one.
+
+Some Windows builds only offer a phone or USB key in the Windows Security box instead of this device. That is a Windows limitation, reported in [Win32-OpenSSH issue 2408](https://github.com/PowerShell/Win32-OpenSSH/issues/2408), and no Wave setting changes it.
+
+**YubiKey or another FIDO2 key:** run `ssh-keygen -t ed25519-sk`, add the public key to the host, and `ssh-add` the key file. You touch the key (and enter its PIN, if you set one) when signing.
+
+**Password-manager agents and Touch ID agents** (1Password, Secretive, KeePassXC) ask for their own approval; point `IdentityAgent` at their socket or pipe.
+
+**Seeing that Wave is waiting.** Turn on the terminal block's connection log (right-click its header, then Advanced, Debug Connection, Info) and the log says "waiting for you to confirm on your security key or with your fingerprint or PIN" while the agent waits. Other agent keys show a similar line after 2 seconds. Without it the block just looks like it is connecting.
+
+If an `IdentityFile` is a security key file (a name like `id_ecdsa_sk`), Wave can't use the file itself; with the connection log on it says so, and uses the key only if the agent holds it. Add it with `ssh-add <file>`. Smartcards that use PKCS#11 (`PKCS11Provider`) are not supported.
 
 ### Agent Forwarding
 

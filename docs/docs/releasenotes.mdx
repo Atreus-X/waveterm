@@ -6,6 +6,22 @@ sidebar_position: 200
 
 # Release Notes
 
+### v0.17.12 (Atreus fork) &mdash; Dec 15, 2026
+
+Fingerprint and security key sign-in, commands you can send from notes, the fork's own What's new popup, and a sync with upstream Wave.
+
+- **Fingerprint and security key sign-in** - Wave signs in with the keys your ssh agent holds, so a key that needs a fingerprint, PIN or touch (Windows Hello, a YubiKey or another FIDO key) works on plain SSH and `wsh` hosts. With the terminal block's connection log on (Advanced, Debug Connection, Info) it says when the agent is waiting for you, and when an `IdentityFile` is a security key file it tells you to add it with `ssh-add`. To use Windows Hello:
+  1. In PowerShell run `ssh-keygen -t ecdsa-sk -f $env:USERPROFILE\.ssh\id_ecdsa_sk`, choose this device in the Windows Security box and press Enter at the passphrase questions.
+  2. Append the `.pub` file to the host's `~/.ssh/authorized_keys` (OpenSSH 8.2 or newer on the host).
+  3. In PowerShell as Administrator run `Get-Service ssh-agent | Set-Service -StartupType Manual` and `Start-Service ssh-agent`, then `ssh-add $env:USERPROFILE\.ssh\id_ecdsa_sk`.
+  4. Connect from Wave and use your fingerprint when asked.
+
+  The full steps, YubiKey setup and troubleshooting are under Fingerprint Readers and Security Keys in the connections documentation. Some Windows builds only offer a phone or USB key instead of this device; that is a Windows limitation.
+- **Send commands from notes** - Code blocks in a note's preview have a button below them to send the command to the terminal you used last. It is typed at the prompt and not run until you press Enter. A host's note warns when that terminal is on another host. It also works on the Host Inspector's host note.
+- **What's new popup** - After an update, a popup shows this fork's release notes for the versions you have not seen. Upstream's update popup and its "Star Wave" requests no longer appear, nor does the star request on the first-run screen. Release Notes in the menu opens the popup with every fork release.
+- **Synced with upstream Wave** - Upstream removed its hosted Wave AI provider, so Wave AI now uses only the models you configure (your own keys or local models), and added GPT-6 support. A fix makes the web handlers stop after sending an error. The `waveai:showcloudmodes` setting is gone because there are no cloud modes left to hide.
+- **Updated libraries** - `dompurify` 3.5.1 (used by the Markdown preview, the editor and Mermaid diagrams) and `websocket-driver` 0.8.3, plus upstream's npm security and version updates.
+
 ### v0.17.11 (Atreus fork) &mdash; Nov 24, 2026
 
 Minimize blocks, SSH agent forwarding, and a settings editor that now covers most settings.
