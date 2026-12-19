@@ -606,11 +606,14 @@ func termCtxWithLogBlockId(ctx context.Context, logBlockId string) context.Conte
 func (ws *WshServer) ConnEnsureCommand(ctx context.Context, data wshrpc.ConnExtData) error {
 	ctx = genconn.ContextWithConnData(ctx, data.LogBlockId)
 	ctx = termCtxWithLogBlockId(ctx, data.LogBlockId)
-	if strings.HasPrefix(data.ConnName, "wsl://") {
-		distroName := strings.TrimPrefix(data.ConnName, "wsl://")
-		return wslconn.EnsureConnection(ctx, distroName)
+	return ensureSshOrWslConnection(ctx, data.ConnName)
+}
+
+func ensureSshOrWslConnection(ctx context.Context, connName string) error {
+	if strings.HasPrefix(connName, "wsl://") {
+		return wslconn.EnsureConnection(ctx, strings.TrimPrefix(connName, "wsl://"))
 	}
-	return conncontroller.EnsureConnection(ctx, data.ConnName)
+	return conncontroller.EnsureConnection(ctx, connName)
 }
 
 func (ws *WshServer) HostInfoCommand(ctx context.Context, data wshrpc.CommandHostInfoData) (*wshrpc.HostInfoData, error) {
@@ -625,7 +628,7 @@ func (ws *WshServer) AgentUsageCommand(ctx context.Context, data wshrpc.CommandA
 	if data.Conn == "" || conncontroller.IsLocalConnName(data.Conn) {
 		return agentusage.Collect(ctx, data)
 	}
-	if err := conncontroller.EnsureConnection(ctx, data.Conn); err != nil {
+	if err := ensureSshOrWslConnection(ctx, data.Conn); err != nil {
 		return nil, fmt.Errorf("connecting to %q: %w", data.Conn, err)
 	}
 	var wshErr error
