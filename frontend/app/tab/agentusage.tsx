@@ -253,9 +253,13 @@ const AgentUsageWidgetComponent = () => {
         if (!isOpen) {
             return;
         }
-        RpcApi.ConnListCommand(TabRpcClient, { timeout: 2000 })
-            .then((list) => setConnList(list ?? []))
-            .catch(() => setConnList([]));
+        // SSH connections and WSL distros are listed by separate calls; the WSL one fails on machines without WSL.
+        Promise.all([
+            RpcApi.ConnListCommand(TabRpcClient, { timeout: 2000 }).catch((): string[] => []),
+            RpcApi.WslListCommand(TabRpcClient, { timeout: 2000 }).catch((): string[] => []),
+        ]).then(([sshList, wslList]) =>
+            setConnList([...(sshList ?? []), ...(wslList ?? []).map((distro) => `wsl://${distro}`)])
+        );
     }, [isOpen]);
 
     const setSetting = useCallback((settings: Partial<SettingsType>) => {

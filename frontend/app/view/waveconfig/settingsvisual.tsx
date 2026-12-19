@@ -838,7 +838,7 @@ const SettingSections: SettingSection[] = [
             {
                 key: "agentusage:conn",
                 tooltip:
-                    "The host the agent runs on, for example user@host. Empty means this computer. A remote host is read through wsh when it is installed and over SFTP otherwise.",
+                    "The host the agent runs on, for example user@host, or wsl://Ubuntu for a WSL distro. Empty means this computer. A remote host is read through wsh when it is installed and over SFTP otherwise.",
                 label: "Agent runs on",
                 kind: "text",
                 placeholder: "this computer",
