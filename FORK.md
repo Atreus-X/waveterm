@@ -2,7 +2,7 @@
 
 This is [Atreus-X/waveterm](https://github.com/Atreus-X/waveterm), an unofficial fork of [Wave Terminal](https://github.com/wavetermdev/waveterm). It is not endorsed by Command Line Inc. This page lists what the fork changes, fixes or adds compared with upstream. For the full per-release history see the [release notes](./docs/docs/releasenotes.mdx).
 
-Current as of v0.17.12 (2026-12-15).
+Current as of v0.17.13 (2026-12-19).
 
 **Base:** upstream v0.14.5 plus later upstream fixes, up to v0.14.6-beta.5. The fork is caught up with upstream `main` (`2c128dd4`) as of v0.17.12; upstream is in maintenance mode and has not tagged a release since v0.14.5. Fork releases are tagged `atreus-vX.Y.Z`.
 
@@ -18,6 +18,7 @@ Each entry is tagged with the release it first appeared in, as _(vX.Y)_.
 - **SFTP file backend** _(v0.15)_ - the file browser, previews and file operations work over the existing SSH connection with nothing installed on the remote. Uploads and cross-host copies stream, with no size limit and folders on SFTP _(v0.16)_
 - **`~/.ssh/config` sync** _(v0.15)_ - hosts from `~/.ssh/config`, including `Include`d files, are added to `connections.json` automatically (`conn:syncsshconfig`); existing entries are never modified
 - **`cmd` blocks and the agent usage meter** work on hosts without `wsh` _(v0.17)_
+- **WSL in the usage meter** _(v0.17.13)_ - its **Runs on** list includes WSL distros
 - **Paste images and drop files into SSH terminals** _(v0.17.10)_ - pasting an image, or dropping files or folders, uploads them to `/tmp` on the host and types the host path, so Claude Code there can read them. Over SFTP, or `wsh` where the host has it
 - **SSH agent forwarding** _(v0.17.11)_ - `ForwardAgent yes` in `~/.ssh/config` (or `ssh:forwardagent` in `connections.json`) forwards your local ssh agent into terminals on that host, so `git`, `sudo` with an agent and hops to other hosts can use your keys. Keys are never copied to the host, and the agent's own prompts still apply. Works on plain SSH and `wsh` hosts; durable shells can't hold a forwarded agent
 - **Fingerprint and security key sign-in** _(v0.17.12)_ - keys that need a fingerprint, PIN or touch (Windows Hello with `ecdsa-sk`, YubiKey and other FIDO keys) work when your ssh agent holds them. The block's connection log (Debug Connection, Info) says when the agent is waiting, and when an `IdentityFile` is a security key file it says to `ssh-add` it. Works on plain SSH and `wsh` hosts; steps are in the connections docs
