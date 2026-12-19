@@ -388,9 +388,9 @@ const SettingSections: SettingSection[] = [
             {
                 key: "term:reconnectcmd",
                 tooltip:
-                    "A command typed into each new SSH terminal after it connects. With tmux sessions it runs only when the tmux session is created. It is usually set per connection instead of here.",
+                    "A command typed into each new SSH or WSL terminal after it connects. With tmux sessions it runs only when the tmux session is created. It is usually set per connection instead of here.",
                 label: "Command on connect",
-                description: "Typed into each new SSH terminal. Usually set per connection.",
+                description: "Typed into each new SSH or WSL terminal. Usually set per connection.",
                 applies: "terminal",
                 kind: "text",
                 placeholder: "none",
