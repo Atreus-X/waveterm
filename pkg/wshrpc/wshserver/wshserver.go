@@ -628,7 +628,15 @@ func (ws *WshServer) AgentUsageCommand(ctx context.Context, data wshrpc.CommandA
 	if data.Conn == "" || conncontroller.IsLocalConnName(data.Conn) {
 		return agentusage.Collect(ctx, data)
 	}
-	if err := ensureSshOrWslConnection(ctx, data.Conn); err != nil {
+	// wsl is read through wsl.exe, which needs neither wsh nor an open connection
+	if conncontroller.IsWslConnName(data.Conn) {
+		src, err := agentusage.MakeWslSource(ctx, strings.TrimPrefix(data.Conn, "wsl://"))
+		if err != nil {
+			return nil, err
+		}
+		return agentusage.CollectFrom(ctx, data, src, agentusage.CacheForHost(data.Conn))
+	}
+	if err := conncontroller.EnsureConnection(ctx, data.Conn); err != nil {
 		return nil, fmt.Errorf("connecting to %q: %w", data.Conn, err)
 	}
 	var wshErr error
