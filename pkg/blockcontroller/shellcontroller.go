@@ -461,6 +461,7 @@ func (bc *ShellController) setupAndStartShellProcess(logCtx context.Context, rc 
 				}
 			}
 		}
+		bc.typeInitialInput(shellProc, bc.wslReconnectCmd(cmdStr, blockMeta, remoteName))
 	} else if connUnion.ConnType == ConnType_Ssh {
 		conn := connUnion.SshConn
 		if !connUnion.WshEnabled {
@@ -559,11 +560,24 @@ func (bc *ShellController) finishWshShellStart(shellProc *shellexec.ShellProc, c
 	if tmuxName != "" {
 		registerTmuxSession(bc.BlockId, conn, tmuxName)
 	}
-	if initialInput != "" {
-		if _, err := shellProc.Cmd.Write([]byte(initialInput + "\r")); err != nil {
-			log.Printf("error writing reconnect cmd for block %s: %v\n", bc.BlockId, err)
-		}
+	bc.typeInitialInput(shellProc, initialInput)
+}
+
+func (bc *ShellController) typeInitialInput(shellProc *shellexec.ShellProc, initialInput string) {
+	if initialInput == "" {
+		return
 	}
+	if _, err := shellProc.Cmd.Write([]byte(initialInput + "\r")); err != nil {
+		log.Printf("error writing reconnect cmd for block %s: %v\n", bc.BlockId, err)
+	}
+}
+
+// wsl has no term:tmux support, so the reconnect command is typed into every new interactive shell.
+func (bc *ShellController) wslReconnectCmd(cmdStr string, blockMeta waveobj.MetaMapType, connName string) string {
+	if bc.ControllerType != BlockController_Shell || cmdStr != "" {
+		return ""
+	}
+	return getTermReconnectCmd(blockMeta, connName)
 }
 
 // starts a no-wsh ssh shell, applying term:tmux and term:reconnectcmd.
@@ -604,11 +618,7 @@ func (bc *ShellController) startSshShellProcNoWsh(ctx context.Context, rc *RunSh
 	if tmuxName != "" {
 		registerTmuxSession(bc.BlockId, conn, tmuxName)
 	}
-	if initialInput != "" {
-		if _, err := shellProc.Cmd.Write([]byte(initialInput + "\r")); err != nil {
-			log.Printf("error writing reconnect cmd for block %s: %v\n", bc.BlockId, err)
-		}
-	}
+	bc.typeInitialInput(shellProc, initialInput)
 	return shellProc, nil
 }
 
