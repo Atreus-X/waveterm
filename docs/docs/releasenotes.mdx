@@ -8,9 +8,10 @@ sidebar_position: 200
 
 ### v0.17.13 (Atreus fork) &mdash; Dec 19, 2026
 
-A fix for the agent usage meter on WSL.
+WSL fixes: the agent usage meter and the reconnect command now work on WSL, with or without `wsh`.
 
-- **WSL in the usage meter** - The **Runs on** list in the agent usage meter now includes your WSL distros, as `wsl://<distro>`, so it can show the usage of an agent running there.
+- **WSL in the usage meter** - The **Runs on** list in the agent usage meter now includes your WSL distros, as `wsl://<distro>`, so it can show the usage of an agent running there. Nothing is installed in the distro and no WSL terminal has to be open.
+- **Reconnect command on WSL** - `term:reconnectcmd` now runs in each new WSL terminal. It used to work only for SSH connections.
 
 ### v0.17.12 (Atreus fork) &mdash; Dec 15, 2026
 
